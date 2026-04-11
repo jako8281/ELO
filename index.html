@@ -1,4 +1,80 @@
-1031, Sigge, 6B
-1015, Neo, 6B
-984, Villum, 6B
-970, Tommy, 6B
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <title>Lichess Blitz Leaderboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 300px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Lichess Blitz Leaderboard</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Bruger</th>
+            <th>Blitz rating</th>
+        </tr>
+    </thead>
+    <tbody id="leaderboard"></tbody>
+</table>
+
+<script>
+const users = ["jako8281"];
+
+async function loadLeaderboard() {
+    const response = await fetch("https://lichess.org/api/users", {
+        method: "POST",
+        headers: {
+            "Content-Type": "text/plain"
+        },
+        body: users.join("\n")
+    });
+
+    const data = await response.json();
+
+    const results = data
+        .map(user => ({
+            username: user.username,
+            blitz: user.perfs?.blitz?.rating ?? "–"
+        }))
+        .sort((a, b) => b.blitz - a.blitz);
+
+    const tbody = document.getElementById("leaderboard");
+    tbody.innerHTML = "";
+
+    results.forEach((user, index) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${user.username}</td>
+            <td>${user.blitz}</td>
+        `;
+        tbody.appendChild(row);
+    });
+}
+
+// Kører automatisk hver gang siden åbnes
+loadLeaderboard();
+</script>
+
+</body>
+</html>
